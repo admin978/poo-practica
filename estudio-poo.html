@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POO desde 0 · Examen 13/06</title>
+<style>
+  :root{
+    --azul:#162333; --azul2:#113254; --celeste:#7eb1f2; --celeste-bg:#eef4fc;
+    --ok:#1c8c4a; --okbg:#e4f6ec; --mal:#c0392b; --malbg:#fdecea;
+    --tinta:#1a2230; --gris:#5a6b82; --linea:#d6e0ee; --papel:#f6f8fc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+       color:var(--tinta);background:var(--papel);line-height:1.55;font-size:16px}
+  header{background:var(--azul);color:#fff;padding:16px 18px;position:sticky;top:0;z-index:10;
+         box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:18px}
+  header p{margin:4px 0 0;font-size:13px;color:var(--celeste)}
+  nav{display:flex;gap:6px;overflow-x:auto;background:var(--azul2);padding:8px 10px;
+      position:sticky;top:58px;z-index:9;-webkit-overflow-scrolling:touch}
+  nav button{flex:0 0 auto;background:transparent;color:#cfe0f7;
+      border:1px solid #355a85;border-radius:20px;padding:6px 13px;font-size:13px;cursor:pointer;white-space:nowrap}
+  nav button.activo{background:var(--celeste);color:var(--azul);font-weight:700;border-color:var(--celeste)}
+  main{max-width:780px;margin:0 auto;padding:18px 16px 80px}
+  section{display:none}
+  section.visible{display:block;animation:f .25s ease}
+  @keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h2{color:var(--azul);font-size:22px;border-bottom:3px solid var(--celeste);padding-bottom:6px;margin-top:4px}
+  h3{color:var(--azul2);font-size:17px;margin-top:26px;border-left:4px solid var(--celeste);padding-left:9px}
+  .meta{background:var(--celeste-bg);border:1px solid var(--celeste);border-radius:8px;padding:10px 14px;font-size:14px}
+  .clave{background:#fff7e6;border:1px solid #f0c66b;border-radius:8px;padding:10px 14px;margin:14px 0}
+  .clave b{color:#9a6a00}
+  pre{background:var(--azul);color:#e7eefb;border-radius:8px;padding:13px 15px;overflow-x:auto;
+      font-family:"SF Mono",Consolas,Monaco,monospace;font-size:13.5px;line-height:1.5}
+  .cm{color:#8aa6c9} .kw{color:#7eb1f2;font-weight:600} .st{color:#9fe0a3} .fn{color:#ffd479}
+  code{background:#e8eef8;color:var(--azul2);padding:1px 5px;border-radius:4px;
+       font-family:"SF Mono",Consolas,monospace;font-size:14px}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+  th{background:var(--azul);color:#fff;padding:7px 9px;text-align:left}
+  td{border:1px solid var(--linea);padding:6px 9px}
+  tr:nth-child(even) td{background:#fff}
+  tr:nth-child(odd) td{background:var(--celeste-bg)}
+  .quiz{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:14px 16px;margin:16px 0;
+        box-shadow:0 1px 4px rgba(20,40,80,.06)}
+  .quiz .q{font-weight:600;margin-bottom:10px}
+  .quiz .q span{color:var(--celeste);font-weight:700}
+  .opt{display:block;width:100%;text-align:left;background:var(--papel);border:1.5px solid var(--linea);
+       border-radius:8px;padding:10px 13px;margin:7px 0;font-size:15px;cursor:pointer;transition:.12s}
+  .opt:hover{border-color:var(--celeste)}
+  .opt.ok{background:var(--okbg);border-color:var(--ok);color:#0f5e30;font-weight:600}
+  .opt.mal{background:var(--malbg);border-color:var(--mal);color:#8a241a}
+  .exp{display:none;margin-top:10px;padding:10px 13px;border-radius:8px;background:var(--celeste-bg);
+       border-left:4px solid var(--celeste);font-size:14.5px}
+  .exp.show{display:block}
+  .prog{font-size:13px;color:var(--gris);margin:10px 0}
+  .nxt{display:inline-block;margin-top:24px;background:var(--celeste);color:var(--azul);text-decoration:none;
+       font-weight:700;padding:11px 20px;border-radius:24px;border:none;cursor:pointer;font-size:15px}
+  ul{padding-left:22px} li{margin:5px 0}
+  .pill{display:inline-block;background:var(--azul2);color:#fff;font-size:11px;padding:2px 9px;border-radius:12px;
+        vertical-align:middle;margin-left:6px}
+  .foot{text-align:center;color:var(--gris);font-size:12px;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Programación Orientada a Objetos — desde 0</h1>
+  <p>Examen: viernes 13/06, 13:00 · online · vale el 60% · mínimo 5,0</p>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+/* ====== CONTENIDO ====== */
+const UNIDADES = [
+{
+  id:"u1", tab:"U1 Clases",
+  html:`
+    <h2>Unidad 1 — Clases y objetos <span class="pill">la base</span></h2>
+    <div class="meta">Si entiendes esta unidad, el resto encaja. Léela despacio. Todo lo demás es construir encima.</div>
+
+    <h3>1. ¿Qué es una clase?</h3>
+    <p>Una <b>clase</b> es un <b>molde</b>. Un <b>objeto</b> es una <b>pieza hecha con ese molde</b>.</p>
+    <ul>
+      <li>Clase <code>Perro</code> = la idea de "perro".</li>
+      <li>Objeto = <i>tu</i> perro concreto: "Toby", 3 años.</li>
+    </ul>
+    <p>Con un molde haces muchas piezas distintas. Con una clase creas muchos objetos distintos.</p>
+
+    <h3>2. Tu primera clase</h3>
+    <pre><span class="kw">class</span> <span class="fn">Perro</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nombre, edad):
+        self.nombre = nombre   <span class="cm"># dato propio de cada perro</span>
+        self.edad = edad
+
+    <span class="kw">def</span> <span class="fn">ladrar</span>(self):
+        <span class="kw">return</span> <span class="st">f"{self.nombre} dice guau"</span>
+
+toby = Perro(<span class="st">"Toby"</span>, 3)   <span class="cm"># creo un OBJETO (instanciar)</span>
+print(toby.nombre)       <span class="cm"># Toby</span>
+print(toby.ladrar())     <span class="cm"># Toby dice guau</span></pre>
+
+    <h3>3. Las 3 piezas clave</h3>
+    <table>
+      <tr><th>Pieza</th><th>Qué es</th></tr>
+      <tr><td><code>__init__</code></td><td><b>Constructor.</b> Se ejecuta <b>solo al crear</b> el objeto. Pone los datos iniciales.</td></tr>
+      <tr><td><code>self</code></td><td>Significa "<b>este objeto</b>". Cada objeto guarda sus datos en <code>self</code>. Va siempre como 1er parámetro.</td></tr>
+      <tr><td><code>toby = Perro("Toby",3)</code></td><td><b>Instanciar:</b> crear un objeto a partir de la clase.</td></tr>
+    </table>
+
+    <h3>4. Atributo de clase vs de instancia</h3>
+    <pre><span class="kw">class</span> <span class="fn">Perro</span>:
+    especie = <span class="st">"Canis familiaris"</span>   <span class="cm"># de CLASE: igual para TODOS</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nombre):
+        self.nombre = nombre          <span class="cm"># de INSTANCIA: propio de cada uno</span></pre>
+    <ul>
+      <li><b>De clase</b> → compartido por todos los objetos (<code>Perro.especie</code>).</li>
+      <li><b>De instancia</b> → distinto en cada objeto (<code>self.nombre</code>).</li>
+    </ul>
+
+    <div class="clave"><b>Encapsulación:</b> ocultar los datos internos y tocarlos solo con métodos.
+    Convención: <code>_x</code> = "no me toques desde fuera" (protegido), <code>__x</code> = privado de verdad (Python le cambia el nombre).</div>
+
+    <div class="clave"><b>Los 4 pilares de la POO</b> (memorízalos, caen seguro):<br>
+    <b>Abstracción</b> (quedarte con lo esencial) · <b>Encapsulación</b> (ocultar datos) ·
+    <b>Herencia</b> (reutilizar otra clase) · <b>Polimorfismo</b> (mismo método, distinto comportamiento).</div>
+  `,
+  quiz:[
+    {q:"¿Qué es un objeto?", o:["El molde que define los datos","Una pieza concreta creada a partir de una clase","Una función suelta","Un tipo de bucle"], c:1,
+     e:"Objeto = instancia concreta de una clase. La clase es el molde."},
+    {q:"¿Cuándo se ejecuta <code>__init__</code>?", o:["Cada vez que llamas un método","Solo al crear el objeto","Al final del programa","Nunca, es opcional"], c:1,
+     e:"__init__ es el constructor: corre una sola vez, al instanciar."},
+    {q:"¿Qué representa <code>self</code>?", o:["La clase entera","Este objeto concreto","Una variable global","El método actual"], c:1,
+     e:"self = el objeto sobre el que se llama el método. Guarda sus datos."},
+    {q:"<code>especie</code> definido directamente en el cuerpo de la clase es atributo de…", o:["instancia (uno por objeto)","clase (compartido por todos)","método","módulo"], c:1,
+     e:"Definido en el cuerpo de la clase = atributo de clase, compartido."}
+  ]
+},
+{
+  id:"u2", tab:"U2 Herencia",
+  html:`
+    <h2>Unidad 2 — Herencia y colecciones</h2>
+    <div class="meta">Herencia = una clase reaprovecha otra. Evita repetir código.</div>
+
+    <h3>1. Heredar de otra clase</h3>
+    <pre><span class="kw">class</span> <span class="fn">Animal</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nombre): self.nombre = nombre
+    <span class="kw">def</span> <span class="fn">comer</span>(self): <span class="kw">return</span> <span class="st">f"{self.nombre} come"</span>
+
+<span class="kw">class</span> <span class="fn">Perro</span>(Animal):           <span class="cm"># Perro HEREDA de Animal</span>
+    <span class="kw">def</span> <span class="fn">ladrar</span>(self): <span class="kw">return</span> <span class="st">"guau"</span>
+
+p = Perro(<span class="st">"Toby"</span>)
+p.comer()    <span class="cm"># "Toby come"  -> heredado de Animal</span>
+p.ladrar()   <span class="cm"># "guau"       -> propio de Perro</span></pre>
+    <p><b>Animal</b> = clase padre (base). <b>Perro</b> = clase hija (subclase). La hija recibe todo lo del padre y añade lo suyo.</p>
+
+    <h3>2. <code>super()</code> — llamar al padre</h3>
+    <pre><span class="kw">class</span> <span class="fn">PerroPolicia</span>(Perro):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nombre, unidad):
+        super().__init__(nombre)   <span class="cm"># reutiliza el __init__ del padre</span>
+        self.unidad = unidad       <span class="cm"># añade lo nuevo</span></pre>
+    <div class="clave"><b>Regla de oro:</b> si la hija tiene su propio <code>__init__</code>, casi siempre debe llamar a <code>super().__init__(...)</code> para no perder la inicialización del padre.</div>
+
+    <h3>3. Identidad vs igualdad</h3>
+    <pre>a = Perro(<span class="st">"Toby"</span>); b = Perro(<span class="st">"Toby"</span>)
+a <span class="kw">is</span> b    <span class="cm"># False -> ¿es el MISMO objeto en memoria? (identidad)</span>
+a == b    <span class="cm"># compara VALOR -> usa __eq__ (lo ves en U3)</span></pre>
+    <ul><li><code>is</code> → misma posición de memoria (mismo objeto).</li>
+        <li><code>==</code> → mismo valor. Si no defines <code>__eq__</code>, se comporta como <code>is</code>.</li></ul>
+
+    <h3>4. Colecciones propias</h3>
+    <p>Una colección guarda muchos objetos dentro:</p>
+    <pre><span class="kw">class</span> <span class="fn">Perrera</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self): self._perros = []
+    <span class="kw">def</span> <span class="fn">agregar</span>(self, p): self._perros.append(p)
+    <span class="kw">def</span> <span class="fn">__len__</span>(self): <span class="kw">return</span> len(self._perros)   <span class="cm"># len(perrera)</span>
+    <span class="kw">def</span> <span class="fn">__iter__</span>(self): <span class="kw">return</span> iter(self._perros) <span class="cm"># for p in perrera</span></pre>
+  `,
+  quiz:[
+    {q:"En <code>class Perro(Animal)</code>, ¿quién es el padre?", o:["Perro","Animal","self","object"], c:1, e:"La clase entre paréntesis es la base/padre: Animal."},
+    {q:"¿Para qué sirve <code>super()</code>?", o:["Crear un objeto nuevo","Acceder a métodos de la clase padre","Borrar atributos","Hacer la clase abstracta"], c:1, e:"super() da acceso al padre; típico para reutilizar su __init__."},
+    {q:"<code>a is b</code> comprueba…", o:["Que tengan el mismo valor","Que sean el mismo objeto en memoria","Que sean de la misma clase","Que tengan el mismo nombre"], c:1, e:"is = identidad (misma referencia). == = valor."},
+    {q:"Una subclase, respecto al padre…", o:["No puede usar nada del padre","Hereda sus atributos y métodos","Solo hereda atributos, no métodos","Lo borra"], c:1, e:"Hereda todo y puede añadir o redefinir."}
+  ]
+},
+{
+  id:"u3", tab:"U3 Dunder/Abstractas",
+  html:`
+    <h2>Unidad 3 — Sobrecarga, sobreescritura y clases abstractas</h2>
+
+    <h3>1. Sobrecarga vs Sobreescritura <span class="pill">cae seguro</span></h3>
+    <table>
+      <tr><th>Término</th><th>Qué es</th></tr>
+      <tr><td><b>Sobrecarga</b> (overload)</td><td>Mismo nombre, <b>distintos parámetros</b>. Python <b>NO</b> la soporta nativa para métodos → se imita con valores por defecto o <code>*args</code>.</td></tr>
+      <tr><td><b>Sobreescritura</b> (override)</td><td>Una <b>subclase redefine</b> un método del padre (mismo nombre y firma).</td></tr>
+    </table>
+    <pre><span class="cm"># OVERRIDE: la hija redefine comer()</span>
+<span class="kw">class</span> <span class="fn">Animal</span>:
+    <span class="kw">def</span> <span class="fn">comer</span>(self): <span class="kw">return</span> <span class="st">"come algo"</span>
+<span class="kw">class</span> <span class="fn">Vaca</span>(Animal):
+    <span class="kw">def</span> <span class="fn">comer</span>(self): <span class="kw">return</span> <span class="st">"come hierba"</span>   <span class="cm"># sobreescribe</span></pre>
+
+    <h3>2. Dunder methods (métodos mágicos)</h3>
+    <p>Métodos con <code>__doble_guion__</code>. Permiten que tu objeto reaccione a <code>+</code>, <code>==</code>, <code>print</code>, etc. = <b>sobrecarga de operadores</b>.</p>
+    <table>
+      <tr><th>Dunder</th><th>Para qué</th></tr>
+      <tr><td><code>__init__</code></td><td>constructor</td></tr>
+      <tr><td><code>__str__</code></td><td><code>print(obj)</code></td></tr>
+      <tr><td><code>__repr__</code></td><td>cómo se ve en consola/listas (debug)</td></tr>
+      <tr><td><code>__eq__</code></td><td><code>==</code></td></tr>
+      <tr><td><code>__lt__ __le__ __gt__ __ge__</code></td><td><code>&lt; &lt;= &gt; &gt;=</code></td></tr>
+      <tr><td><code>__add__</code></td><td><code>+</code></td></tr>
+      <tr><td><code>__len__ __getitem__ __iter__ __contains__</code></td><td>colecciones / <code>in</code></td></tr>
+    </table>
+    <pre><span class="kw">class</span> <span class="fn">Punto</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self,x,y): self.x,self.y=x,y
+    <span class="kw">def</span> <span class="fn">__add__</span>(self,o): <span class="kw">return</span> Punto(self.x+o.x, self.y+o.y)  <span class="cm"># p1+p2</span>
+    <span class="kw">def</span> <span class="fn">__eq__</span>(self,o): <span class="kw">return</span> (self.x,self.y)==(o.x,o.y)         <span class="cm"># p1==p2</span>
+    <span class="kw">def</span> <span class="fn">__repr__</span>(self): <span class="kw">return</span> <span class="st">f"Punto({self.x},{self.y})"</span></pre>
+    <div class="clave"><b>__str__ vs __repr__:</b> <code>print(obj)</code> usa <code>__str__</code>; la consola y las listas usan <code>__repr__</code>. Si solo defines uno, define <code>__repr__</code>.</div>
+
+    <h3>3. Clases abstractas</h3>
+    <p>Una clase abstracta <b>obliga</b> a las hijas a implementar ciertos métodos. No se puede crear un objeto de ella directamente.</p>
+    <pre><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="kw">class</span> <span class="fn">Figura</span>(ABC):
+    <span class="kw">@abstractmethod</span>
+    <span class="kw">def</span> <span class="fn">area</span>(self): ...     <span class="cm"># toda hija DEBE implementarlo</span>
+
+<span class="kw">class</span> <span class="fn">Cuadrado</span>(Figura):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self,l): self.l=l
+    <span class="kw">def</span> <span class="fn">area</span>(self): <span class="kw">return</span> self.l**2
+
+Figura()    <span class="cm"># ERROR: TypeError (es abstracta)</span>
+Cuadrado(3).area()  <span class="cm"># 9  -> OK</span></pre>
+  `,
+  quiz:[
+    {q:"<b>Override</b> (sobreescritura) es…", o:["Mismo nombre, distintos parámetros","Una subclase redefine un método del padre","Crear un operador nuevo","Borrar un método"], c:1, e:"Override = la subclase redefine el método del padre. Overload = por parámetros."},
+    {q:"¿Qué dunder se usa al hacer <code>print(obj)</code>?", o:["__print__","__str__","__repr__","__init__"], c:1, e:"print usa __str__. __repr__ es para consola/listas (debug)."},
+    {q:"Para sumar dos objetos con <code>p1 + p2</code> defines…", o:["__sum__","__plus__","__add__","__concat__"], c:2, e:"__add__ sobrecarga el operador +."},
+    {q:"Instanciar una clase abstracta con métodos sin implementar…", o:["Funciona normal","Lanza TypeError","Devuelve None","Crea un objeto vacío"], c:1, e:"No se puede instanciar → TypeError. Por eso obliga a las hijas."}
+  ]
+},
+{
+  id:"u4", tab:"U4 Polimorfismo",
+  html:`
+    <h2>Unidad 4 — Polimorfismo e interfaces</h2>
+
+    <h3>1. Polimorfismo</h3>
+    <p>"Poli-morfismo" = muchas formas. <b>Mismo método, comportamiento distinto según el tipo real del objeto.</b></p>
+    <pre><span class="kw">class</span> <span class="fn">Gato</span>:  <span class="kw">def</span> <span class="fn">sonido</span>(self): <span class="kw">return</span> <span class="st">"miau"</span>
+<span class="kw">class</span> <span class="fn">Perro</span>: <span class="kw">def</span> <span class="fn">sonido</span>(self): <span class="kw">return</span> <span class="st">"guau"</span>
+
+<span class="kw">for</span> a <span class="kw">in</span> [Gato(), Perro()]:
+    print(a.sonido())   <span class="cm"># miau / guau -> cada uno responde a su manera</span></pre>
+
+    <h3>2. Duck typing</h3>
+    <div class="clave">"Si camina como un pato y suena como un pato, <b>es</b> un pato."<br>
+    No importa la clase del objeto, solo que <b>tenga el método</b> que vas a llamar.</div>
+    <p>En el ejemplo de arriba, <code>Gato</code> y <code>Perro</code> no comparten padre, pero ambos tienen <code>sonido()</code> → el bucle funciona igual.</p>
+
+    <h3>3. La clase <code>object</code></h3>
+    <p>Toda clase en Python hereda de <code>object</code> (aunque no lo escribas). De ahí salen <code>__str__</code>, <code>__eq__</code>, etc., que puedes sobreescribir.</p>
+
+    <h3>4. Interfaz vs clase abstracta</h3>
+    <table>
+      <tr><th>Concepto</th><th>Qué es</th></tr>
+      <tr><td><b>Interfaz</b></td><td>Clase abstracta con <b>TODOS</b> los métodos abstractos. Solo el contrato (el <i>qué</i>).</td></tr>
+      <tr><td><b>Clase abstracta</b></td><td>Puede tener <b>algo de implementación</b> (el <i>qué</i> + parte del <i>cómo</i>).</td></tr>
+    </table>
+
+    <h3>5. Herencia múltiple y MRO</h3>
+    <pre><span class="kw">class</span> <span class="fn">Volador</span>:  <span class="kw">def</span> <span class="fn">mover</span>(self): <span class="kw">return</span> <span class="st">"vuelo"</span>
+<span class="kw">class</span> <span class="fn">Nadador</span>: <span class="kw">def</span> <span class="fn">mover</span>(self): <span class="kw">return</span> <span class="st">"nado"</span>
+<span class="kw">class</span> <span class="fn">Pato</span>(Volador, Nadador): <span class="kw">pass</span>
+
+Pato().mover()    <span class="cm"># "vuelo" -> gana el PRIMERO</span>
+Pato.__mro__      <span class="cm"># (Pato, Volador, Nadador, object)</span></pre>
+    <div class="clave"><b>MRO</b> (Method Resolution Order) = el orden en que Python busca un método cuando hay herencia múltiple. Gana el primero de la lista. Se mira con <code>Clase.__mro__</code>.</div>
+  `,
+  quiz:[
+    {q:"Polimorfismo es…", o:["Una clase sin métodos","Mismo método, comportamiento según el tipo del objeto","Heredar de dos clases","Ocultar atributos"], c:1, e:"Mismo mensaje, distinta respuesta según el tipo real."},
+    {q:"Duck typing significa que importa…", o:["La clase exacta del objeto","Que el objeto tenga el método que llamas","El nombre de la variable","El orden de herencia"], c:1, e:"Si tiene el método, sirve; da igual su clase."},
+    {q:"Una <b>interfaz</b> es una clase abstracta con…", o:["algún método abstracto","todos los métodos abstractos","ningún método","solo atributos"], c:1, e:"Interfaz = abstracta con TODOS los métodos abstractos (contrato puro)."},
+    {q:"En <code>class Pato(Volador, Nadador)</code>, <code>Pato().mover()</code> da…", o:["nado","vuelo","error","ambos"], c:1, e:"Por el MRO gana el primero: Volador → 'vuelo'."}
+  ]
+},
+{
+  id:"u5", tab:"U5 Tests",
+  html:`
+    <h2>Unidad 5 — Pruebas unitarias</h2>
+
+    <h3>1. ¿Por qué probar?</h3>
+    <p>Todo programa tiene errores. Las pruebas los <b>detectan pronto</b>. Una <b>prueba unitaria</b> comprueba la <b>unidad mínima</b> (una función/método) de forma <b>aislada</b>.</p>
+    <table>
+      <tr><th>Tipo</th><th>Qué significa</th></tr>
+      <tr><td><b>Caja blanca</b></td><td>Conoces el código por dentro; pruebas sus caminos/ramas.</td></tr>
+      <tr><td><b>Caja negra</b></td><td>Solo miras entradas y salidas; no ves el código.</td></tr>
+    </table>
+
+    <h3>2. <code>unittest</code> (el de Python)</h3>
+    <pre><span class="kw">import</span> unittest
+<span class="kw">from</span> punto <span class="kw">import</span> Punto
+
+<span class="kw">class</span> <span class="fn">TestPunto</span>(unittest.TestCase):
+    <span class="kw">def</span> <span class="fn">setUp</span>(self):                <span class="cm"># corre ANTES de cada test</span>
+        self.p = Punto(1, 2)
+
+    <span class="kw">def</span> <span class="fn">test_suma</span>(self):
+        self.assertEqual(self.p + Punto(3,4), Punto(4,6))
+
+    <span class="kw">def</span> <span class="fn">test_error</span>(self):
+        <span class="kw">with</span> self.assertRaises(ValueError):
+            Punto(<span class="kw">None</span>, <span class="kw">None</span>)
+
+<span class="kw">if</span> __name__ == <span class="st">"__main__"</span>:
+    unittest.main()</pre>
+
+    <h3>3. Lo que tienes que saber</h3>
+    <ul>
+      <li>Los test van en una clase que hereda de <code>unittest.TestCase</code>.</li>
+      <li>Cada método de test empieza por <code>test_</code>.</li>
+      <li><b>Asserts:</b> <code>assertEqual</code>, <code>assertTrue/False</code>, <code>assertRaises</code>, <code>assertIn</code>, <code>assertIsNone</code>, <code>assertAlmostEqual</code>.</li>
+      <li><code>setUp</code> / <code>tearDown</code> = preparar / limpiar antes y después de <b>cada</b> test.</li>
+      <li><b>Suite</b> = agrupar varios tests para lanzarlos juntos.</li>
+      <li><b>Parametrizada</b> = el mismo test con varios datos (bucle o <code>subTest</code>).</li>
+    </ul>
+  `,
+  quiz:[
+    {q:"Una prueba unitaria comprueba…", o:["Todo el programa junto","La unidad mínima aislada (función/método)","Solo la interfaz gráfica","La base de datos"], c:1, e:"Unitaria = unidad mínima, aislada."},
+    {q:"<b>Caja negra</b> significa…", o:["Conoces el código interno","Solo miras entradas y salidas","Pruebas la memoria","No hay pruebas"], c:1, e:"Caja negra = sin ver el código; solo I/O. Caja blanca = ves el código."},
+    {q:"¿Cuándo se ejecuta <code>setUp</code>?", o:["Una vez al final","Antes de cada test","Solo si falla un test","Nunca"], c:1, e:"setUp prepara el escenario antes de CADA test."},
+    {q:"Para comprobar que salta una excepción usas…", o:["assertEqual","assertRaises","assertTrue","assertIn"], c:1, e:"assertRaises (normalmente con with) verifica que se lanza el error."}
+  ]
+},
+{
+  id:"u6", tab:"U6 Patrones",
+  html:`
+    <h2>Unidad 6 — Patrones de diseño</h2>
+    <div class="meta">Un patrón = solución probada a un problema típico de diseño. Lo importante: saber clasificarlos y la idea de cada uno.</div>
+
+    <h3>1. Los 3 grupos (GoF)</h3>
+    <table>
+      <tr><th>Grupo</th><th>Resuelve</th><th>Ejemplos</th></tr>
+      <tr><td><b>Creacionales</b></td><td>cómo se <b>crean</b> los objetos</td><td>Singleton, Prototype</td></tr>
+      <tr><td><b>Estructurales</b></td><td>cómo se <b>componen</b></td><td>Adapter, Proxy</td></tr>
+      <tr><td><b>Comportamiento</b></td><td>cómo se <b>comunican</b></td><td>Strategy, Observer</td></tr>
+    </table>
+
+    <h3>2. Los 6 del temario</h3>
+    <table>
+      <tr><th>Patrón</th><th>Grupo</th><th>Idea</th></tr>
+      <tr><td><b>Singleton</b></td><td>Creacional</td><td>una <b>única</b> instancia global</td></tr>
+      <tr><td><b>Prototype</b></td><td>Creacional</td><td>crear objetos <b>clonando</b> uno existente</td></tr>
+      <tr><td><b>Adapter</b></td><td>Estructural</td><td><b>traduce</b> una interfaz a la que el cliente espera</td></tr>
+      <tr><td><b>Proxy</b></td><td>Estructural</td><td><b>sustituto</b> que controla el acceso al objeto real</td></tr>
+      <tr><td><b>Strategy</b></td><td>Comportamiento</td><td><b>algoritmo intercambiable</b> que inyectas</td></tr>
+      <tr><td><b>Observer</b></td><td>Comportamiento</td><td>un <b>sujeto avisa</b> a sus suscriptores cuando cambia</td></tr>
+    </table>
+
+    <h3>3. Singleton (el más preguntado)</h3>
+    <pre><span class="kw">class</span> <span class="fn">Config</span>:
+    _instancia = <span class="kw">None</span>
+    <span class="kw">def</span> <span class="fn">__new__</span>(cls):
+        <span class="kw">if</span> cls._instancia <span class="kw">is</span> <span class="kw">None</span>:
+            cls._instancia = super().__new__(cls)
+        <span class="kw">return</span> cls._instancia
+
+a = Config(); b = Config()
+a <span class="kw">is</span> b   <span class="cm"># True -> es el MISMO objeto</span></pre>
+
+    <h3>4. Observer (idea)</h3>
+    <pre><span class="kw">class</span> <span class="fn">Sujeto</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self): self._obs = []
+    <span class="kw">def</span> <span class="fn">suscribir</span>(self,o): self._obs.append(o)
+    <span class="kw">def</span> <span class="fn">notificar</span>(self,ev):
+        <span class="kw">for</span> o <span class="kw">in</span> self._obs: o.actualizar(ev)</pre>
+  `,
+  quiz:[
+    {q:"<b>Singleton</b> sirve para…", o:["Clonar objetos","Garantizar una única instancia","Traducir interfaces","Notificar suscriptores"], c:1, e:"Singleton = una sola instancia global. Es creacional."},
+    {q:"<b>Adapter</b> y <b>Proxy</b> son patrones…", o:["creacionales","estructurales","de comportamiento","de pruebas"], c:1, e:"Adapter (traduce) y Proxy (controla acceso) son estructurales."},
+    {q:"<b>Strategy</b> consiste en…", o:["una única instancia","un algoritmo intercambiable inyectado","clonar un objeto","una sola clase abstracta"], c:1, e:"Strategy = inyectas el algoritmo y lo puedes cambiar. Comportamiento."},
+    {q:"En <b>Observer</b>, cuando el sujeto cambia…", o:["se destruye","notifica a sus suscriptores","se clona","se bloquea"], c:1, e:"El sujeto avisa (notifica) a todos los observadores suscritos."}
+  ]
+},
+{
+  id:"sim", tab:"🎯 Simulacro",
+  html:`
+    <h2>Simulacro final</h2>
+    <div class="meta">Mezcla de todo. Hazlo sin mirar. Si fallas, vuelve a la unidad correspondiente.</div>
+  `,
+  quiz:[
+    {q:"¿Cuál NO es un pilar de la POO?", o:["Encapsulación","Herencia","Compilación","Polimorfismo"], c:2, e:"Pilares: Abstracción, Encapsulación, Herencia, Polimorfismo. Compilación no."},
+    {q:"<code>self.nombre</code> es atributo de…", o:["clase","instancia","módulo","función"], c:1, e:"Asignado sobre self → de instancia (uno por objeto)."},
+    {q:"Diferencia overload / override:", o:["Son lo mismo","Overload = por parámetros; override = redefinir en subclase","Override = por parámetros","Ninguna existe en POO"], c:1, e:"Overload (sobrecarga) por parámetros; override (sobreescritura) en la subclase."},
+    {q:"<code>print(obj)</code> usa el dunder…", o:["__repr__","__str__","__print__","__out__"], c:1, e:"print → __str__."},
+    {q:"Una interfaz se diferencia de una abstracta en que la interfaz…", o:["tiene implementación completa","tiene TODOS los métodos abstractos","no se hereda","no tiene métodos"], c:1, e:"Interfaz = todos abstractos (solo contrato)."},
+    {q:"<code>assertRaises</code> se usa para…", o:["comparar números","comprobar que salta una excepción","contar tests","medir tiempo"], c:1, e:"Verifica que el código lanza la excepción esperada."},
+    {q:"Singleton pertenece a los patrones…", o:["estructurales","creacionales","de comportamiento","de prueba"], c:1, e:"Creacional: controla cómo se crea (una única instancia)."},
+    {q:"<code>super().__init__()</code> sirve para…", o:["crear una clase abstracta","llamar al constructor del padre","borrar el objeto","comparar objetos"], c:1, e:"Reutiliza la inicialización de la clase padre."},
+    {q:"<code>a is b</code> es True cuando…", o:["tienen el mismo valor","son el mismo objeto en memoria","son de la misma clase","tienen el mismo nombre"], c:1, e:"is = identidad (misma referencia)."},
+    {q:"El MRO sirve para…", o:["medir rendimiento","decidir en qué orden se buscan los métodos con herencia múltiple","crear tests","ocultar atributos"], c:1, e:"Method Resolution Order: orden de búsqueda de métodos."}
+  ]
+}
+];
+
+/* ====== RENDER ====== */
+const nav=document.getElementById('nav'), main=document.getElementById('main');
+UNIDADES.forEach((u,i)=>{
+  const b=document.createElement('button');
+  b.textContent=u.tab; b.onclick=()=>mostrar(i);
+  if(i===0)b.classList.add('activo'); nav.appendChild(b);
+
+  const s=document.createElement('section'); s.id=u.id; if(i===0)s.classList.add('visible');
+  let q='<h3>Comprueba que lo entiendes</h3>';
+  u.quiz.forEach((it,qi)=>{
+    q+=`<div class="quiz" data-c="${it.c}"><div class="q"><span>P${qi+1}.</span> ${it.q}</div>`;
+    it.o.forEach((op,oi)=>{ q+=`<button class="opt" onclick="responder(this,${oi},${it.c})">${op}</button>`; });
+    q+=`<div class="exp">✔ ${it.e}</div></div>`;
+  });
+  const next = i<UNIDADES.length-1 ? `<button class="nxt" onclick="mostrar(${i+1})">Siguiente: ${UNIDADES[i+1].tab} →</button>` : `<div class="clave" style="margin-top:24px"><b>¡Has dado todo el temario!</b> Repasa las unidades donde fallaste y revisa el PDF <code>GUIA-COMPLETA.pdf</code>. Suerte mañana 💪</div>`;
+  s.innerHTML=u.html+q+next+'<div class="foot">POO · Universidad Europea · repaso examen 13/06</div>';
+  main.appendChild(s);
+});
+
+function mostrar(i){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('visible'));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('activo'));
+  document.getElementById(UNIDADES[i].id).classList.add('visible');
+  nav.children[i].classList.add('activo');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function responder(btn,elegida,correcta){
+  const quiz=btn.closest('.quiz');
+  if(quiz.dataset.done)return;
+  quiz.dataset.done=1;
+  const opts=quiz.querySelectorAll('.opt');
+  opts[correcta].classList.add('ok');
+  if(elegida!==correcta) btn.classList.add('mal');
+  quiz.querySelector('.exp').classList.add('show');
+}
+</script>
+</body>
+</html>

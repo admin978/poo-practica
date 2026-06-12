@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POO desde 0 · micro-ejercicios con corrección</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js" integrity="sha384-rm4QcPMX69sqmX2kWiJa3BF02sgdJkVyATWkw5NHAxBUAvmLXhToWZYaP2wCcyEe" crossorigin="anonymous"></script>
+<style>
+  :root{--azul:#162333;--azul2:#113254;--celeste:#7eb1f2;--celeste-bg:#eef4fc;
+        --ok:#1c8c4a;--okbg:#e4f6ec;--mal:#c0392b;--malbg:#fdecea;
+        --tinta:#1a2230;--gris:#5a6b82;--linea:#d6e0ee;--papel:#f6f8fc;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--tinta);
+       background:var(--papel);line-height:1.55;font-size:16px}
+  header{background:var(--azul);color:#fff;padding:14px 18px;position:sticky;top:0;z-index:10;
+         box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header h1{margin:0;font-size:18px}
+  header p{margin:4px 0 0;font-size:13px;color:var(--celeste)}
+  #estado{font-size:13px;margin-top:6px;font-weight:600}
+  #estado.cargando{color:#ffd479} #estado.listo{color:#9fe0a3}
+  main{max-width:820px;margin:0 auto;padding:18px 16px 80px}
+  .banner{background:var(--celeste-bg);border:1px solid var(--celeste);border-radius:8px;
+          padding:11px 15px;font-size:14px;margin-bottom:18px}
+  .nivel{margin:26px 0 6px;color:var(--azul2);font-size:14px;font-weight:700;letter-spacing:.3px;
+         border-bottom:2px solid var(--celeste);padding-bottom:4px}
+  .ej{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:15px 17px;margin:14px 0;
+      box-shadow:0 1px 4px rgba(20,40,80,.06)}
+  .ej h2{color:var(--azul);font-size:16px;margin:0 0 6px}
+  .num{display:inline-block;background:var(--celeste);color:var(--azul);font-weight:800;
+       border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:13px;margin-right:7px}
+  .enun{font-size:14.5px;margin:6px 0 10px}
+  .enun code{background:#e8eef8;color:var(--azul2);padding:1px 5px;border-radius:4px;
+             font-family:"SF Mono",Consolas,monospace;font-size:13.5px}
+  textarea{width:100%;min-height:130px;font-family:"SF Mono",Consolas,Monaco,monospace;font-size:13.5px;
+           line-height:1.5;background:var(--azul);color:#e7eefb;border:none;border-radius:8px;
+           padding:12px 13px;resize:vertical;tab-size:4;white-space:pre;overflow-x:auto}
+  textarea:focus{outline:2px solid var(--celeste)}
+  .botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  button{border:none;border-radius:22px;padding:8px 16px;font-size:13.5px;font-weight:700;cursor:pointer}
+  .check{background:var(--celeste);color:var(--azul)}
+  .check:disabled{background:#c2cad6;color:#7b8696;cursor:not-allowed}
+  .sec{background:#fff;color:var(--azul2);border:1.5px solid var(--linea)}
+  .res{margin-top:10px;padding:10px 13px;border-radius:8px;font-size:13.5px;white-space:pre-wrap;display:none;
+       font-family:"SF Mono",Consolas,monospace;line-height:1.5}
+  .res.ok{display:block;background:var(--okbg);border-left:4px solid var(--ok);color:#0f5e30}
+  .res.mal{display:block;background:var(--malbg);border-left:4px solid var(--mal);color:#8a241a}
+  .sol{display:none;margin-top:10px}
+  .sol.show{display:block}
+  .sol pre{background:#0d1a2b;color:#e7eefb;border-radius:8px;padding:11px 13px;overflow-x:auto;
+           font-family:"SF Mono",Consolas,monospace;font-size:12.5px;line-height:1.5;margin:0}
+  .prog{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--celeste);padding:9px 16px;
+        text-align:center;font-size:14px;font-weight:700;color:var(--azul2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>POO desde 0 — micro-ejercicios</h1>
+  <p>Pasos pequeños hasta el nivel del examen · corrección en vivo</p>
+  <div id="estado" class="cargando">⏳ Cargando Python… (unos segundos la 1ª vez)</div>
+</header>
+<main>
+  <div class="banner">Cada ejercicio es <b>un paso pequeño</b>. Escribe en el editor, pulsa <b>Comprobar</b>.
+  Si te atascas, <b>Ver solución</b>, cópiala, entiéndela y sigue. Hazlos <b>en orden</b>.</div>
+  <div id="lista"></div>
+</main>
+<div class="prog" id="prog">Resueltos: 0 / 0</div>
+
+<script>
+const EJERCICIOS = [
+{nivel:"NIVEL 1 · Tu primera clase"},
+{
+  id:1, titulo:"Crea una clase",
+  enun:`Crea una clase llamada <code>Perro</code>. De momento vacía: dentro pon solo <code>pass</code>.`,
+  starter:`# Escribe aquí la clase Perro (vacía, con pass)
+`,
+  checker:`P = ns.get("Perro")
+assert P is not None, "Crea una clase llamada Perro"
+assert isinstance(P, type), "Perro debe ser una clase (class Perro:)"`,
+  sol:`class Perro:
+    pass`
+},
+{
+  id:2, titulo:"El constructor __init__",
+  enun:`Añade a <code>Perro</code> un <code>__init__(self, nombre)</code> que guarde el nombre en <code>self.nombre</code>.`,
+  starter:`class Perro:
+    # añade __init__(self, nombre) que haga: self.nombre = nombre
+    pass
+`,
+  checker:`P = ns.get("Perro")
+assert P is not None, "Falta la clase Perro"
+p = P("Toby")
+assert getattr(p, "nombre", None) == "Toby", "Perro('Toby').nombre debe valer 'Toby'"`,
+  sol:`class Perro:
+    def __init__(self, nombre):
+        self.nombre = nombre`
+},
+{
+  id:3, titulo:"Un método sencillo",
+  enun:`Añade un método <code>ladrar(self)</code> que devuelva la cadena <code>"guau"</code>.`,
+  starter:`class Perro:
+    def __init__(self, nombre):
+        self.nombre = nombre
+    # añade el método ladrar(self) que devuelva "guau"
+`,
+  checker:`P = ns.get("Perro"); p = P("Toby")
+assert hasattr(p, "ladrar"), "Falta el método ladrar"
+assert p.ladrar() == "guau", "ladrar() debe devolver 'guau'"`,
+  sol:`    def ladrar(self):
+        return "guau"`
+},
+{
+  id:4, titulo:"Un método que usa el atributo",
+  enun:`Añade <code>presentarse(self)</code> que devuelva <code>"Soy "</code> seguido del nombre.
+        Para <code>Perro("Toby")</code> debe dar <code>"Soy Toby"</code>. Pista: f-string.`,
+  starter:`class Perro:
+    def __init__(self, nombre):
+        self.nombre = nombre
+    # añade presentarse(self) -> "Soy <nombre>"
+`,
+  checker:`P = ns.get("Perro")
+assert P("Toby").presentarse() == "Soy Toby", "presentarse() debe devolver 'Soy Toby'"`,
+  sol:`    def presentarse(self):
+        return f"Soy {self.nombre}"`
+},
+{
+  id:5, titulo:"Atributo de clase",
+  enun:`Añade un atributo de <b>clase</b> <code>patas = 4</code> (va en el cuerpo de la clase, fuera de <code>__init__</code>; lo comparten todos los perros).`,
+  starter:`class Perro:
+    # añade aquí el atributo de clase: patas = 4
+    def __init__(self, nombre):
+        self.nombre = nombre
+`,
+  checker:`P = ns.get("Perro")
+assert getattr(P, "patas", None) == 4, "Perro.patas debe ser 4 (atributo de clase, fuera de __init__)"`,
+  sol:`class Perro:
+    patas = 4
+    def __init__(self, nombre):
+        self.nombre = nombre`
+},
+{nivel:"NIVEL 2 · Herencia"},
+{
+  id:6, titulo:"Heredar de otra clase",
+  enun:`Tienes <code>Animal</code>. Crea <code>Gato</code> que <b>herede</b> de <code>Animal</code> sin añadir nada (usa <code>pass</code>). Heredará su <code>__init__</code>.`,
+  starter:`class Animal:
+    def __init__(self, nombre):
+        self.nombre = nombre
+
+# Crea Gato heredando de Animal (con pass)
+`,
+  checker:`A = ns.get("Animal"); G = ns.get("Gato")
+assert G is not None, "Falta la clase Gato"
+assert issubclass(G, A), "Gato debe heredar de Animal:  class Gato(Animal)"
+assert G("Mish").nombre == "Mish", "Gato debe heredar __init__ de Animal"`,
+  sol:`class Gato(Animal):
+    pass`
+},
+{
+  id:7, titulo:"super() — llamar al padre",
+  enun:`<code>Gato</code> añade un atributo <code>color</code>. Completa su <code>__init__</code>: primero
+        <code>super().__init__(nombre)</code>, luego <code>self.color = color</code>.`,
+  starter:`class Animal:
+    def __init__(self, nombre):
+        self.nombre = nombre
+
+class Gato(Animal):
+    def __init__(self, nombre, color):
+        # 1) super().__init__(nombre)   2) self.color = color
+        pass
+`,
+  checker:`G = ns.get("Gato"); g = G("Mish", "negro")
+assert getattr(g, "nombre", None) == "Mish", "Llama a super().__init__(nombre) para guardar el nombre"
+assert getattr(g, "color", None) == "negro", "Guarda self.color = color"`,
+  sol:`    def __init__(self, nombre, color):
+        super().__init__(nombre)
+        self.color = color`
+},
+{
+  id:8, titulo:"Sobreescribir (override)",
+  enun:`<code>Animal.sonido()</code> devuelve <code>"..."</code>. Haz que <code>Perro(Animal)</code>
+        lo <b>sobreescriba</b> devolviendo <code>"guau"</code>.`,
+  starter:`class Animal:
+    def sonido(self):
+        return "..."
+
+class Perro(Animal):
+    # sobreescribe sonido() para devolver "guau"
+    pass
+`,
+  checker:`A = ns.get("Animal"); P = ns.get("Perro")
+assert A().sonido() == "...", "No cambies Animal.sonido()"
+assert P().sonido() == "guau", "Perro debe sobreescribir sonido() y devolver 'guau'"`,
+  sol:`class Perro(Animal):
+    def sonido(self):
+        return "guau"`
+},
+{nivel:"NIVEL 3 · Métodos especiales (dunder)"},
+{
+  id:9, titulo:"__str__ para print",
+  enun:`Añade <code>__str__</code> a <code>Perro</code> para que <code>print(perro)</code> muestre
+        <code>"Perro: &lt;nombre&gt;"</code>. Para Toby → <code>"Perro: Toby"</code>.`,
+  starter:`class Perro:
+    def __init__(self, nombre):
+        self.nombre = nombre
+    # añade __str__(self) -> "Perro: <nombre>"
+`,
+  checker:`P = ns.get("Perro")
+assert str(P("Toby")) == "Perro: Toby", "__str__ debe devolver 'Perro: Toby'"`,
+  sol:`    def __str__(self):
+        return f"Perro: {self.nombre}"`
+},
+{
+  id:10, titulo:"__len__ en una colección",
+  enun:`<code>Perrera</code> guarda perros en <code>self.perros</code>. Añade <code>__len__</code>
+        para que <code>len(perrera)</code> dé cuántos perros hay.`,
+  starter:`class Perrera:
+    def __init__(self):
+        self.perros = []
+    def agregar(self, nombre):
+        self.perros.append(nombre)
+    # añade __len__(self)
+`,
+  checker:`P = ns.get("Perrera"); pp = P(); pp.agregar("a"); pp.agregar("b")
+assert len(pp) == 2, "len(perrera) debe devolver el nº de perros (aquí 2)"`,
+  sol:`    def __len__(self):
+        return len(self.perros)`
+},
+{
+  id:11, titulo:"__contains__ para 'in'",
+  enun:`Añade <code>__contains__(self, nombre)</code> para que <code>"Toby" in perrera</code> funcione
+        (busca dentro de <code>self.perros</code>).`,
+  starter:`class Perrera:
+    def __init__(self):
+        self.perros = []
+    def agregar(self, nombre):
+        self.perros.append(nombre)
+    # añade __contains__(self, nombre)
+`,
+  checker:`P = ns.get("Perrera"); pp = P(); pp.agregar("Toby")
+assert ("Toby" in pp) is True, "'Toby' in perrera debe ser True"
+assert ("X" in pp) is False, "Un nombre que no está debe dar False"`,
+  sol:`    def __contains__(self, nombre):
+        return nombre in self.perros`
+},
+{nivel:"NIVEL 4 · Hacia el examen"},
+{
+  id:12, titulo:"max() con key (¡esto es el Ej 1!)",
+  enun:`Completa <code>mejor(modelos)</code> para que devuelva el dict con <b>mayor</b> <code>score</code>.
+        Pista: <code>max(modelos, key=lambda m: m["score"])</code>.`,
+  starter:`def mejor(modelos):
+    # usa max(...) con key=lambda m: m["score"]
+    pass
+`,
+  checker:`f = ns.get("mejor")
+assert f is not None, "Falta la función mejor"
+ms = [{"nombre":"A","score":0.5},{"nombre":"B","score":0.9},{"nombre":"C","score":0.7}]
+r = f(ms)
+assert isinstance(r, dict) and r.get("nombre") == "B", "mejor() debe devolver el de mayor score (B)"`,
+  sol:`def mejor(modelos):
+    return max(modelos, key=lambda m: m["score"])`
+},
+{
+  id:13, titulo:"Validar con or (¡esto es el Ej 3!)",
+  enun:`Completa <code>validar(score)</code>: lanza <code>ValueError</code> si <code>score</code> &lt; 0
+        <b>o</b> &gt; 1; si es válido, devuélvelo. Recuerda: es <code>or</code>, no <code>and</code>.`,
+  starter:`def validar(score):
+    # if score < 0 or score > 1: raise ValueError(...)
+    # si no, return score
+    pass
+`,
+  checker:`f = ns.get("validar")
+assert f is not None, "Falta la función validar"
+assert f(0.5) == 0.5, "validar(0.5) debe devolver 0.5"
+for bad in (1.5, -0.1):
+    try:
+        f(bad); raise AssertionError("validar(" + str(bad) + ") debe lanzar ValueError")
+    except ValueError:
+        pass`,
+  sol:`def validar(score):
+    if score < 0 or score > 1:
+        raise ValueError("Score no válido")
+    return score`
+}
+];
+
+const RUNNER = `
+import json, traceback
+def _run():
+    ns = {}
+    try:
+        exec(codigo_usuario, ns)
+    except Exception:
+        return json.dumps({"ok": False, "msg": "Error al ejecutar tu codigo:\\n" + traceback.format_exc()})
+    env = {"ns": ns}
+    try:
+        exec(checker_src, env)
+    except AssertionError as e:
+        return json.dumps({"ok": False, "msg": str(e) or "Una comprobacion fallo."})
+    except Exception:
+        return json.dumps({"ok": False, "msg": "Error en tu solucion:\\n" + traceback.format_exc()})
+    return json.dumps({"ok": True, "msg": "Correcto! Tu codigo pasa las comprobaciones."})
+_run()
+`;
+
+let pyodide = null;
+const resueltos = new Set();
+const editores = {};
+const botonesCheck = [];
+let TOTAL = 0;
+
+const loadPromise = loadPyodide().then(py=>{
+  pyodide = py;
+  const e=document.getElementById('estado');
+  e.className='listo'; e.textContent='✓ Python listo — ya puedes comprobar';
+  botonesCheck.forEach(b=>{b.disabled=false;});
+}).catch(()=>{
+  const e=document.getElementById('estado');
+  e.textContent='⚠ No se pudo cargar Python (¿sin internet?). Recarga la página.';
+});
+
+const lista=document.getElementById('lista');
+EJERCICIOS.forEach((ej)=>{
+  if(ej.nivel){ const n=document.createElement('div'); n.className='nivel'; n.textContent=ej.nivel; lista.appendChild(n); return; }
+  TOTAL++;
+  const i=ej.id;
+  const div=document.createElement('div'); div.className='ej';
+  div.innerHTML=`
+    <h2><span class="num">${i}</span>${ej.titulo}</h2>
+    <div class="enun">${ej.enun}</div>
+    <textarea id="ed${i}" spellcheck="false"></textarea>
+    <div class="botones">
+      <button class="check" id="bt${i}" disabled>▶ Comprobar</button>
+      <button class="sec" onclick="reset(${i})">↺ Reiniciar</button>
+      <button class="sec" onclick="verSol(${i})">👁 Ver solución</button>
+    </div>
+    <div class="res" id="rs${i}"></div>
+    <div class="sol" id="so${i}"><pre>${ej.sol.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre></div>`;
+  lista.appendChild(div);
+  const ta=document.getElementById('ed'+i); ta.value=ej.starter; editores[i]=ta;
+  ta.addEventListener('keydown',e=>{ if(e.key==='Tab'){e.preventDefault();
+    const s=ta.selectionStart,en=ta.selectionEnd;
+    ta.value=ta.value.slice(0,s)+'    '+ta.value.slice(en); ta.selectionStart=ta.selectionEnd=s+4;}});
+  const bt=document.getElementById('bt'+i); bt.onclick=()=>comprobar(i); botonesCheck.push(bt);
+});
+document.getElementById('prog').textContent='Resueltos: 0 / '+TOTAL;
+
+const CHECKERS={}; EJERCICIOS.forEach(e=>{ if(e.id) CHECKERS[e.id]=e.checker; });
+
+async function comprobar(i){
+  await loadPromise; if(!pyodide) return;
+  const bt=document.getElementById('bt'+i), rs=document.getElementById('rs'+i);
+  bt.disabled=true; const txt=bt.textContent; bt.textContent='⏳ Ejecutando…';
+  try{
+    pyodide.globals.set('codigo_usuario', editores[i].value);
+    pyodide.globals.set('checker_src', CHECKERS[i]);
+    const r=JSON.parse(pyodide.runPython(RUNNER));
+    rs.className='res '+(r.ok?'ok':'mal');
+    rs.textContent=(r.ok?'✅ ':'❌ ')+r.msg;
+    if(r.ok){resueltos.add(i); actualizar();}
+  }catch(e){ rs.className='res mal'; rs.textContent='❌ '+e; }
+  bt.disabled=false; bt.textContent=txt;
+}
+function reset(i){ editores[i].value=EJERCICIOS.find(e=>e.id===i).starter;
+  const rs=document.getElementById('rs'+i); rs.className='res'; rs.textContent=''; }
+function verSol(i){ document.getElementById('so'+i).classList.toggle('show'); }
+function actualizar(){ document.getElementById('prog').textContent='Resueltos: '+resueltos.size+' / '+TOTAL
+  + (resueltos.size===TOTAL ? '  🎉 ¡Listo! Pasa a practica-codigo.html' : ''); }
+</script>
+</body>
+</html>
